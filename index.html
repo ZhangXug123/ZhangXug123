@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务列表 · 个人看板</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f4f7fb;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 30px 25px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sub {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+            padding-left: 16px;
+        }
+        nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        nav a {
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+            background: #f1f5f9;
+            color: #334155;
+        }
+        nav a:hover {
+            background: #e2e8f0;
+        }
+        nav a.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            align-items: center;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 30px;
+        }
+        .search-box {
+            flex: 2;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+            background: white;
+        }
+        .search-box input:focus {
+            border-color: #3b82f6;
+        }
+        .filter-select {
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 14px;
+            background: white;
+            outline: none;
+            cursor: pointer;
+        }
+        .filter-select:focus {
+            border-color: #3b82f6;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #94a3b8;
+            color: #334155;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reset-btn:hover {
+            background: #e2e8f0;
+        }
+        .task-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #475569;
+        }
+        .clear-btn {
+            background: none;
+            border: 1px solid #f43f5e;
+            color: #f43f5e;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .clear-btn:hover {
+            background: #fef2f2;
+        }
+        .task-list {
+            list-style: none;
+            margin-top: 5px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #e9eef2;
+        }
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        .task-check {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: #3b82f6;
+        }
+        .task-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .task-title {
+            font-size: 17px;
+            color: #0f172a;
+            word-break: break-word;
+        }
+        .completed .task-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        .category-tag {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 30px;
+            background: #e2e8f0;
+            color: #334155;
+            display: inline-block;
+        }
+        .category-work { background: #dbeafe; color: #1e40af; }
+        .category-study { background: #dcfce7; color: #166534; }
+        .category-life { background: #fff3cd; color: #856404; }
+        .category-other { background: #f1f5f9; color: #475569; }
+
+        .priority-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .priority-high { background-color: #f43f5e; }
+        .priority-medium { background-color: #f59e0b; }
+        .priority-low { background-color: #10b981; }
+
+        .deadline {
+            font-size: 12px;
+            color: #64748b;
+            margin-left: 8px;
+        }
+        .deadline.overdue {
+            color: #f43f5e;
+            font-weight: 500;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+            transition: 0.2s;
+        }
+        .edit-btn { color: #3b82f6; }
+        .edit-btn:hover { color: #1e40af; }
+        .delete-btn { color: #94a3b8; }
+        .delete-btn:hover { color: #f43f5e; }
+        .empty-msg {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 0;
+            font-style: italic;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .data-tools {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .data-btn {
+            background: none;
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .data-btn:hover {
+            background: #dbeafe;
+        }
+        #importFile {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✅ 任务看板</h1>
+    <div class="sub">管理你的一天 · 数据保存在浏览器中</div>
+    <nav>
+        <a href="index.html" class="active">📋 任务列表</a>
+        <a href="add.html">➕ 添加任务</a>
+        <a href="stats.html">📊 统计看板</a>
+    </nav>
+
+    <!-- 搜索与筛选栏 -->
+    <div class="filter-bar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 搜索任务...">
+        </div>
+        <select id="filterCategory" class="filter-select">
+            <option value="全部">📂 全部分类</option>
+            <option value="工作">💼 工作</option>
+            <option value="学习">📚 学习</option>
+            <option value="生活">🏠 生活</option>
+            <option value="其他">📌 其他</option>
+        </select>
+        <select id="filterPriority" class="filter-select">
+            <option value="全部">⚡ 全部优先级</option>
+            <option value="高">🔴 高</option>
+            <option value="中">🟡 中</option>
+            <option value="低">🟢 低</option>
+        </select>
+        <select id="filterStatus" class="filter-select">
+            <option value="全部">📌 全部状态</option>
+            <option value="进行中">⏳ 进行中</option>
+            <option value="已完成">✅ 已完成</option>
+        </select>
+        <button class="reset-btn" id="resetFilters">重置</button>
+    </div>
+
+    <div class="task-stats">
+        <span id="task-count">0 个任务</span>
+        <button class="clear-btn" id="clearCompleted">清除已完成</button>
+    </div>
+    <ul class="task-list" id="taskList"></ul>
+    <div class="data-tools">
+        <button class="data-btn" id="exportData">📤 导出数据</button>
+        <button class="data-btn" id="importData">📥 导入数据</button>
+        <input type="file" id="importFile" accept=".json">
+    </div>
+    <div class="footer">点击复选框切换状态 · 点击 ✏️ 编辑任务</div>
+</div>
+<script>
+    (function() {
+        let tasks = loadTasks();
+        // 兼容旧数据：若没有 priority/deadline 字段，设置默认值
+        tasks = tasks.map(t => ({
+            ...t,
+            priority: t.priority || '中',
+            deadline: t.deadline || null,
+            category: t.category || '其他'
+        }));
+        saveTasks(tasks);
+
+        const taskListEl = document.getElementById('taskList');
+        const taskCountSpan = document.getElementById('task-count');
+        const clearBtn = document.getElementById('clearCompleted');
+        const exportBtn = document.getElementById('exportData');
+        const importBtn = document.getElementById('importData');
+        const importFile = document.getElementById('importFile');
+
+        // 筛选元素
+        const searchInput = document.getElementById('searchInput');
+        const filterCategory = document.getElementById('filterCategory');
+        const filterPriority = document.getElementById('filterPriority');
+        const filterStatus = document.getElementById('filterStatus');
+        const resetBtn = document.getElementById('resetFilters');
+
+        let currentFilters = {
+            search: '',
+            category: '全部',
+            priority: '全部',
+            status: '全部'
+        };
+
+        function render() {
+            tasks = loadTasks(); // 重新加载
+            // 应用筛选
+            const filtered = tasks.filter(task => {
+                // 搜索标题
+                if (currentFilters.search && !task.title.toLowerCase().includes(currentFilters.search.toLowerCase())) {
+                    return false;
+                }
+                // 分类筛选
+                if (currentFilters.category !== '全部' && task.category !== currentFilters.category) {
+                    return false;
+                }
+                // 优先级筛选
+                if (currentFilters.priority !== '全部' && task.priority !== currentFilters.priority) {
+                    return false;
+                }
+                // 状态筛选
+                if (currentFilters.status !== '全部') {
+                    if (currentFilters.status === '进行中' && task.completed) return false;
+                    if (currentFilters.status === '已完成' && !task.completed) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                taskListEl.innerHTML = '<div class="empty-msg">✨ 没有符合条件的任务</div>';
+                taskCountSpan.innerText = `${tasks.length} 个任务 (筛选后 ${filtered.length})`;
+                return;
+            }
+            let html = '';
+            filtered.forEach(task => {
+                const categoryClass = `category-tag category-${task.category === '工作' ? 'work' : task.category === '学习' ? 'study' : task.category === '生活' ? 'life' : 'other'}`;
+                const priorityClass = task.priority === '高' ? 'priority-high' : (task.priority === '中' ? 'priority-medium' : 'priority-low');
+                
+                // 截止日期显示
+                let deadlineHtml = '';
+                if (task.deadline) {
+                    const today = new Date().toISOString().slice(0,10);
+                    const isOverdue = !task.completed && task.deadline < today;
+                    deadlineHtml = `<span class="deadline ${isOverdue ? 'overdue' : ''}">📅 ${task.deadline}</span>`;
+                }
+
+                html += `
+                    <li class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                        <input type="checkbox" class="task-check" ${task.completed ? 'checked' : ''} data-id="${task.id}">
+                        <div class="task-content">
+                            <span class="priority-indicator ${priorityClass}"></span>
+                            <span class="task-title">${escapeHtml(task.title)}</span>
+                            <span class="${categoryClass}">${task.category || '其他'}</span>
+                            ${deadlineHtml}
+                        </div>
+                        <div class="action-btns">
+                            <button class="edit-btn" data-id="${task.id}" title="编辑">✏️</button>
+                            <button class="delete-btn" data-id="${task.id}" title="删除">🗑️</button>
+                        </div>
+                    </li>
+                `;
+            });
+            taskListEl.innerHTML = html;
+            taskCountSpan.innerText = `${tasks.length} 个任务 (筛选后 ${filtered.length})`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 事件监听
+        taskListEl.addEventListener('change', (e) => {
+            if (e.target.classList.contains('task-check')) {
+                const id = Number(e.target.dataset.id);
+                tasks = loadTasks();
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    task.completed = e.target.checked;
+                    saveTasks(tasks);
+                    render();
+                }
+            }
+        });
+
+        taskListEl.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                const id = Number(e.target.dataset.id);
+                tasks = loadTasks();
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks(tasks);
+                render();
+            }
+            if (e.target.classList.contains('edit-btn')) {
+                const id = Number(e.target.dataset.id);
+                window.location.href = `edit.html?id=${id}`;
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            tasks = loadTasks();
+            tasks = tasks.filter(t => !t.completed);
+            saveTasks(tasks);
+            render();
+        });
+
+        // 筛选事件
+        function updateFilters() {
+            currentFilters.search = searchInput.value;
+            currentFilters.category = filterCategory.value;
+            currentFilters.priority = filterPriority.value;
+            currentFilters.status = filterStatus.value;
+            render();
+        }
+        searchInput.addEventListener('input', updateFilters);
+        filterCategory.addEventListener('change', updateFilters);
+        filterPriority.addEventListener('change', updateFilters);
+        filterStatus.addEventListener('change', updateFilters);
+        resetBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterCategory.value = '全部';
+            filterPriority.value = '全部';
+            filterStatus.value = '全部';
+            updateFilters();
+        });
+
+        // 导出导入
+        exportBtn.addEventListener('click', () => {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tasks-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        importBtn.addEventListener('click', () => {
+            importFile.click();
+        });
+
+        importFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    if (Array.isArray(imported)) {
+                        // 兼容旧数据，补全字段
+                        const upgraded = imported.map(t => ({
+                            id: t.id || Date.now(),
+                            title: t.title || '',
+                            category: t.category || '其他',
+                            priority: t.priority || '中',
+                            deadline: t.deadline || null,
+                            completed: t.completed || false
+                        }));
+                        tasks = upgraded;
+                        saveTasks(tasks);
+                        render();
+                        alert('数据导入成功！');
+                    } else {
+                        alert('文件格式错误：须为任务数组');
+                    }
+                } catch (err) {
+                    alert('无效的JSON文件');
+                }
+                importFile.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        function loadTasks() {
+            const stored = localStorage.getItem('tasks');
+            return stored ? JSON.parse(stored) : [];
+        }
+        function saveTasks(taskArray) {
+            localStorage.setItem('tasks', JSON.stringify(taskArray));
+        }
+
+        render();
+    })();
+</script>
+</body>
+</html>

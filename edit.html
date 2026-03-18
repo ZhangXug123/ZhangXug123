@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑任务 · 个人看板</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f4f7fb;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 30px 25px;
+        }
+        h1 { font-size: 28px; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+        .sub {
+            color: #64748b; font-size: 14px; margin-bottom: 25px;
+            border-left: 4px solid #3b82f6; padding-left: 16px;
+        }
+        nav {
+            display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        nav a {
+            text-decoration: none; padding: 8px 18px; border-radius: 40px;
+            font-weight: 500; transition: 0.2s; background: #f1f5f9; color: #334155;
+        }
+        nav a:hover { background: #e2e8f0; }
+        nav a.active { background: #3b82f6; color: white; }
+        .form-group { margin-bottom: 25px; }
+        label { font-weight: 500; color: #334155; display: block; margin-bottom: 10px; }
+        input[type="text"], input[type="date"], select {
+            width: 100%; padding: 16px 18px; border: 2px solid #e2e8f0;
+            border-radius: 30px; font-size: 16px; transition: 0.2s; outline: none;
+        }
+        input[type="text"]:focus, input[type="date"]:focus, select:focus {
+            border-color: #3b82f6;
+        }
+        select { appearance: none; background: white; }
+        button {
+            background: #3b82f6; color: white; border: none; padding: 14px 30px;
+            border-radius: 40px; font-size: 18px; font-weight: 600; cursor: pointer;
+            width: 100%; transition: 0.2s; box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+        }
+        button:hover { background: #2563eb; }
+        .back-link {
+            display: inline-block; margin-top: 25px; color: #64748b;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✏️ 编辑任务</h1>
+    <div class="sub">修改任务信息，保存后返回列表</div>
+    <nav>
+        <a href="index.html">📋 任务列表</a>
+        <a href="add.html">➕ 添加任务</a>
+        <a href="stats.html">📊 统计看板</a>
+    </nav>
+    <div class="form-group">
+        <label for="taskTitle">任务标题</label>
+        <input type="text" id="taskTitle" placeholder="例如：完成毕业设计文档...">
+    </div>
+    <div class="form-group">
+        <label for="taskCategory">分类</label>
+        <select id="taskCategory">
+            <option value="工作">💼 工作</option>
+            <option value="学习">📚 学习</option>
+            <option value="生活">🏠 生活</option>
+            <option value="其他">📌 其他</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="taskPriority">优先级</label>
+        <select id="taskPriority">
+            <option value="高">🔴 高</option>
+            <option value="中">🟡 中</option>
+            <option value="低">🟢 低</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="taskDeadline">截止日期</label>
+        <input type="date" id="taskDeadline">
+    </div>
+    <button id="saveTaskBtn">保存修改</button>
+    <a href="index.html" class="back-link">← 返回列表</a>
+</div>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const taskId = parseInt(urlParams.get('id'));
+    if (!taskId) {
+        alert('任务ID不存在');
+        window.location.href = 'index.html';
+    }
+
+    const stored = localStorage.getItem('tasks');
+    let tasks = stored ? JSON.parse(stored) : [];
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) {
+        alert('任务不存在');
+        window.location.href = 'index.html';
+    }
+
+    // 填充表单
+    document.getElementById('taskTitle').value = task.title || '';
+    document.getElementById('taskCategory').value = task.category || '其他';
+    document.getElementById('taskPriority').value = task.priority || '中';
+    document.getElementById('taskDeadline').value = task.deadline || '';
+
+    document.getElementById('saveTaskBtn').addEventListener('click', function() {
+        const newTitle = document.getElementById('taskTitle').value.trim();
+        if (newTitle === '') {
+            alert('任务标题不能为空');
+            return;
+        }
+        task.title = newTitle;
+        task.category = document.getElementById('taskCategory').value;
+        task.priority = document.getElementById('taskPriority').value;
+        task.deadline = document.getElementById('taskDeadline').value || null;
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        window.location.href = 'index.html';
+    });
+
+    document.getElementById('taskTitle').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('saveTaskBtn').click();
+        }
+    });
+</script>
+</body>
+</html>
